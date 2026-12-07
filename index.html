@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thornfield Keep</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field" aria-label="Thornfield Hill, seen from above: a road winds past a mill pond and up to the keep"></canvas>
+
+<header id="lintel">
+  <h1><span>Thornfield Keep</span></h1>
+  <div class="spacer"></div>
+  <div class="tools">
+    <button type="button" id="zoomOut" aria-label="Zoom out" data-tip="Zoom out" data-say="Or turn the wheel, or press -.">−</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in" data-tip="Zoom in" data-say="Or turn the wheel, or press +.">+</button>
+    <button type="button" id="speed" data-tip="Speed" data-say="One, two or three times. Key: F."><span id="speedText">1×</span></button>
+    <button type="button" id="pause" data-tip="Pause" data-say="Key: P.">Pause</button>
+  </div>
+</header>
+
+<div id="pennants" aria-live="off" hidden>
+  <div class="pennant" data-tip="Morale" data-say="What a raider at the gate costs you. At zero, the keep falls."><i>Morale</i><b id="uptime">100</b></div>
+  <div class="pennant" data-tip="Wave" data-say="The wave on the road, or the last one cleared, of forty."><i>Wave</i><b id="wave">0 / 40</b></div>
+  <div class="pennant" data-tip="Gold" data-say="From fallen raiders and cleared waves. Buys towers and upgrades."><i>Gold</i><b id="gold">0</b></div>
+</div>
+
+<aside id="ledger" class="panel" aria-label="Build" hidden>
+  <h2>Build</h2>
+  <div id="cards"></div>
+  <p class="hint" id="hint"></p>
+</aside>
+
+<aside id="charter" class="panel" aria-label="Selected tower" hidden></aside>
+
+<section id="dispatch" aria-label="Next wave" hidden>
+  <div class="words"><i id="dispatchTitle"></i><b id="dispatchName"></b></div>
+  <div id="dispatchList"></div>
+  <div id="peek" hidden></div>
+  <button type="button" id="horn"><b id="hornText">Sound the horn</b><small id="hornPay"></small></button>
+</section>
+
+<section id="boss" aria-label="Boss" hidden>
+  <div><b id="bossName"></b><span id="bossNote"></span></div>
+  <div class="gauge"><i id="bossHp"></i><span id="bossMarks"></span></div>
+</section>
+
+<div id="notice" role="status" aria-live="polite"></div>
+
+<div id="tip" role="tooltip" hidden><b id="tipHead"></b><p id="tipSay"></p></div>
+
+<div id="screen" hidden></div>
+
+<div id="loading"><div class="scroll"><p class="over">A tale of the borderlands</p><h2>Thornfield Keep</h2><div class="bar"><i id="loadBar"></i></div><p id="loadText">Surveying the hill</p></div></div>
+
+<script src="src/core.js"></script>
+<script src="src/data/rules.js"></script>
+<script src="src/data/towers.js"></script>
+<script src="src/data/enemies.js"></script>
+<script src="src/data/waves.js"></script>
+<script src="src/data/maps.js"></script>
+<script src="src/sim/map.js"></script>
+<script src="src/sim/stats.js"></script>
+<script src="src/sim/traits.js"></script>
+<script src="src/sim/bosses.js"></script>
+<script src="src/sim/sim.js"></script>
+<script src="src/sim/powers.js"></script>
+<script src="src/sim/bot.js"></script>
+<script src="src/art/palette.js"></script>
+<script src="src/art/type.js"></script>
+<script src="src/art/materials.js"></script>
+<script src="src/art/raster.js"></script>
+<script src="src/art/props.js"></script>
+<script src="src/art/towers.js"></script>
+<script src="src/art/units.js"></script>
+<script src="src/art/shots.js"></script>
+<script src="src/art/enemies.js"></script>
+<script src="src/art/horde.js"></script>
+<script src="src/art/bosses.js"></script>
+<script src="src/art/marks.js"></script>
+<script src="src/art/terrain.js"></script>
+<script src="src/art/scenery.js"></script>
+<script src="src/art/atlas.js"></script>
+<script src="src/art/ui.js"></script>
+<script src="src/view/assets.js"></script>
+<script src="src/view/foes.js"></script>
+<script src="src/view/fx.js"></script>
+<script src="src/view/render.js"></script>
+<script src="src/view/hud.js"></script>
+<script src="src/view/input.js"></script>
+<script src="src/view/scores.js"></script>
+<script src="src/view/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+/* The page around the field, printed in two inks: paper and ink, nothing between (STYLE-INK.md). Letters are the game's
+   own (src/art/type.js): "Ink Text" is set at 13px (one dot a pixel) or 26px, "Ink Display" at 21px or 42px; other sizes
+   would cut the dots unevenly. --dot (src/view/hud.js) is how many CSS pixels a dot of the page is: 1, or more where the
+   screen has room, always a whole number of screen pixels. The dot patterns (--dots-N, N sixteenths of ink) and pixel
+   marks are drawn by src/view/hud.js. Font smoothing is off so that no edge is grey. */
+:root {
+  color-scheme: light;
+  --paper: #ede0c9; --ink: #231811; --dot: 1;
+  --text: "Ink Text"; --display: "Ink Display";
+  --head: 26px;                                        /* the strip along the top */
+  --foot: 122px;                                       /* the ledger as a strip along the foot, on a small screen */
+  --w: calc(100vw / var(--dot)); --h: calc(100vh / var(--dot));
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--ink) var(--paper); }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: var(--paper); }
+html:not(.type) body > * { visibility: hidden; }
+body { margin: 0; overflow: hidden; color: var(--ink); font: 13px/16px var(--text); user-select: none; -webkit-user-select: none; -webkit-font-smoothing: none; -webkit-tap-highlight-color: transparent; font-synthesis: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; border-radius: 0; }
+button:disabled { cursor: not-allowed; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; font-weight: normal; }
+b, strong, small, kbd { font: inherit; }
+i, em { font-style: italic; }
+#field { position: fixed; inset: 0; display: block; image-rendering: pixelated; touch-action: none; background: var(--paper); }
+#field.building { cursor: crosshair; }
+#lintel, #pennants, #ledger, #charter, #dispatch, #boss, #notice, #tip, #screen, #loading { zoom: var(--dot); }
+
+/* the strip along the top: an ink slab with paper type */
+#lintel { position: fixed; z-index: 7; left: 0; right: 0; top: 0; height: var(--head); display: flex; align-items: center; gap: 10px; padding: 0 8px; background: var(--ink); }
+#lintel h1, #lintel h1 span { color: var(--paper); font: 21px/26px var(--display); white-space: nowrap; }
+.tools button { height: 20px; min-width: 24px; padding: 0 6px; background: var(--ink); border: 1px solid var(--paper); color: var(--paper); font: 13px/18px var(--text); text-align: center; text-decoration: none; white-space: nowrap; }
+.tools button:hover, .tools button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+#lintel :focus-visible { outline-color: var(--paper); outline-offset: 1px; outline-width: 1px; }
+.spacer { flex: 1; }
+.tools { display: flex; gap: 4px; } #speed { min-width: 32px; }
+
+/* a printed card: ink rule, a gap of paper, ink rule, and a dotted shadow behind */
+.panel, #dispatch, .pennant, #boss, #notice, #tip { position: fixed; z-index: 4; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--ink); }
+.panel:before, #dispatch:before, #tip:before { content: ""; position: absolute; inset: 4px -5px -5px 4px; z-index: -2; background: var(--dots-8) 0 0 / 4px 4px; image-rendering: pixelated; }
+.panel:after, #dispatch:after, #tip:after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--ink); border: 1px solid var(--ink); margin: -1px; }
+
+/* Morale, wave and gold: three tickets with inverted heads; a ticket of little Morale is printed all in ink */
+#pennants { position: fixed; z-index: 4; left: 228px; top: 34px; display: flex; gap: 6px; }
+.pennant { position: relative; width: 98px; padding: 4px; text-align: center; }
+.pennant i { display: block; background: var(--ink); color: var(--paper); font: italic 13px/16px var(--text); }
+.pennant b { display: block; color: var(--ink); font: 21px/26px var(--display); white-space: nowrap; }
+.pennant.low { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--paper); }
+.pennant.low i { background: var(--paper); color: var(--ink); } .pennant.low b { color: var(--paper); }
+
+/* the build ledger */
+#ledger { left: 8px; top: 34px; width: 210px; padding: 7px; }
+#ledger h2 { background: var(--ink); color: var(--paper); font: 21px/24px var(--display); text-align: center; text-transform: uppercase; letter-spacing: 2px; text-indent: 2px; }
+#cards { display: grid; grid-template-columns: 95px 95px; gap: 4px; padding-top: 4px; }
+.card { position: relative; display: block; padding: 2px 0 3px; text-align: center; background: var(--paper); border: 1px solid var(--ink); color: var(--ink); }
+.card canvas { display: block; width: 89px; height: 66px; margin: 0 2px 2px; padding: 0 11px 0 12px; background: var(--dots-2) 0 0 / 4px 4px; image-rendering: pixelated; }
+.card span { display: block; }
+.card b { display: block; height: 32px; font: 13px/16px var(--text); }
+.card .price { font: 13px/16px var(--text); }
+.card kbd { position: absolute; right: 2px; top: 2px; width: 13px; background: var(--paper); border: solid var(--ink); border-width: 0 0 1px 1px; font: 13px/14px var(--text); }
+.card:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.card.on { background: var(--ink); color: var(--paper); } .card.on .coin:before { background-image: var(--diamond-paper); } .card.on canvas { background-color: var(--paper); } .card.on kbd { color: var(--ink); }
+.card.poor canvas { background-image: var(--dots-8); } .card.poor:not(.on) .price { font-style: italic; } .card.poor:not(.on) .coin:before { background-image: var(--seal-open); }
+.hint { display: none; }
+.coin:before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; background: var(--diamond) 0 0 / 9px 9px; image-rendering: pixelated; vertical-align: 0; }
+
+/* the charter of the chosen tower */
+#charter { right: 13px; top: 34px; z-index: 5; width: 296px; padding: 8px; max-height: calc(var(--h) - 44px); overflow: auto; }
+#charter:before, #charter:after { content: none; }                       /* they would scroll with what is in it */
+#charter { border-width: 1px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--ink), 2px 2px 0 var(--ink); }
+#charter .head { display: grid; grid-template-columns: 78px 1fr 26px; gap: 5px 8px; align-items: start; padding: 0 0 5px; }
+#charter .head > div { display: contents; }
+#charter h2 { grid-column: 1 / 3; grid-row: 1; margin-right: -4px; background: var(--ink); color: var(--paper); font: 21px/26px var(--display); text-align: center; white-space: nowrap; }
+#charter .x { grid-column: 3; grid-row: 1; width: 26px; height: 26px; padding: 0; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 13px/22px var(--text); }
+#charter .x:hover { background: var(--ink); color: var(--paper); }
+#charter .head canvas { grid-column: 1; grid-row: 2; width: 78px; height: 102px; background: var(--dots-2) 0 0 / 4px 4px; image-rendering: pixelated; border: 1px solid var(--ink); }
+#charter .stats { grid-column: 2 / 4; grid-row: 2; margin-top: -2px; }
+.fact { display: flex; align-items: center; height: 18px; gap: 5px; background: var(--rule) 0 100% / 4px 2px repeat-x; image-rendering: pixelated; white-space: nowrap; }
+.stats:not(:has(.fact:nth-child(6))) .fact { height: 20px; }
+.fact i { flex: 1; font: italic 13px/16px var(--text); } .fact b { font: 13px/16px var(--text); }
+.path { display: grid; grid-template-columns: 26px 1fr; gap: 1px 6px; padding: 5px 0; border-top: 1px solid var(--ink); }
+.path .glyph { width: 24px; height: 24px; margin-top: 3px; padding: 3px; background: var(--ink); image-rendering: pixelated; }
+.path .name { display: flex; align-items: center; justify-content: space-between; font: 13px/16px var(--text); } .path .name + .name { font-style: italic; }
+.seals { display: flex; padding-right: 1px; }
+.seals i { width: 13px; height: 13px; background: var(--seal-open) 2px 2px / 9px 9px no-repeat; image-rendering: pixelated; }
+.seals i.got { background-image: var(--diamond); } .seals i.next { background-image: var(--seal-next); } .seals i.locked { background-image: var(--seal-locked); }
+.path button { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; margin: 3px 2px 1px 0; padding: 0 6px 3px; text-align: left; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.path button b { grid-column: 1 / -1; grid-row: 1; margin: 0 -6px; padding: 1px 6px 2px; background: var(--ink); color: var(--paper); font: 13px/16px var(--text); }
+.path button kbd { display: inline-block; width: 13px; margin: 0 6px 0 -3px; background: var(--paper); color: var(--ink); font: 13px/14px var(--text); text-align: center; }
+.path button .coin { grid-column: 2; grid-row: 1; color: var(--paper); font: 13px/19px var(--text); } .path button .coin:before { background-image: var(--diamond-paper); }
+.path button small { grid-column: 1 / -1; padding-top: 2px; font: 13px/16px var(--text); } .path button small.shuts { font-style: italic; padding-top: 1px; }
+.path button:hover:not(:disabled) { box-shadow: 2px 2px 0 var(--ink), inset 0 0 0 1px var(--ink); }
+.path button:disabled { box-shadow: none; border-color: transparent; background: var(--dash-h) 0 0 / 6px 1px repeat-x, var(--dash-h) 0 100% / 6px 1px repeat-x, var(--dash-v) 0 0 / 1px 6px repeat-y, var(--dash-v) 100% 0 / 1px 6px repeat-y, var(--paper); background-origin: border-box; image-rendering: pixelated; } .path button:disabled b { background: none; color: var(--ink); } .path button:disabled .coin { color: var(--ink); font-style: italic; } .path button:disabled .coin:before { background-image: var(--seal-open); } .path button:disabled kbd { background: var(--ink); color: var(--paper); }
+.path .shutText { grid-column: 1 / -1; padding-top: 1px; font: italic 13px/16px var(--text); }
+.foot { display: flex; gap: 5px; align-items: stretch; padding-top: 6px; border-top: 1px solid var(--ink); }
+.modes { display: flex; flex: 1; } .modes button { flex: 1 1 auto; margin-right: -1px; padding: 1px 2px 2px; border: 1px solid var(--ink); background: var(--paper); font: 13px/16px var(--text); white-space: nowrap; }
+.modes button[aria-pressed="true"], .modes button:hover, .sell:hover { background: var(--ink); color: var(--paper); }
+.ownWay { align-self: center; font: italic 13px/16px var(--text); }
+.sell { padding: 1px 5px 2px; background: var(--paper); border: 1px solid var(--ink); font: 13px/16px var(--text); white-space: nowrap; } .sell .coin { margin-left: 5px; } .sell:hover .coin:before { background-image: var(--diamond-paper); }
+
+/* the dispatch: what comes next */
+#dispatch { left: 228px; bottom: 13px; width: max-content; min-height: 92px; max-width: calc(var(--w) - 241px); display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+#dispatch .words { width: 176px; } #dispatch .words i, #peek i { display: block; font: italic 13px/16px var(--text); } #dispatch .words b { display: block; font: 21px/24px var(--display); }
+#dispatchList { display: flex; gap: 4px; }
+.foe { width: 60px; text-align: center; font: 13px/13px var(--text); } .foe canvas { display: block; width: 46px; height: 46px; margin: 0 auto; image-rendering: pixelated; }
+.foe em { display: block; min-height: 13px; font: italic 13px/13px var(--text); }
+#dispatchList.some { gap: 0; } #dispatchList.some .foe { width: 52px; }
+#dispatchList.many { display: grid; grid-template-columns: repeat(6, 50px); gap: 0 2px; } #dispatchList.many .foe { width: 50px; } #dispatchList.many .foe em { display: none; }
+.foe.boss { width: 50px; }
+#peek { align-self: stretch; padding-left: 11px; border-left: 1px solid var(--ink); display: flex; flex-direction: column; justify-content: center; gap: 3px; white-space: nowrap; }
+#peek div { display: grid; grid-auto-flow: column; grid-template-rows: auto; justify-content: start; gap: 1px; } #peek div:has(:nth-child(7)) { grid-template-columns: repeat(6, 29px); grid-auto-flow: row; } #peek canvas { display: block; width: 28px; height: 28px; image-rendering: pixelated; }
+.snug #peek { display: none; }
+#horn { min-width: 186px; padding: 6px 8px; color: var(--paper); background: var(--ink); border: 1px solid var(--ink); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--paper); text-align: center; white-space: nowrap; }
+#horn b { display: block; font: 21px/26px var(--display); } #horn small { display: block; height: 16px; font: italic 13px/16px var(--text); }
+#horn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 3px var(--paper); }
+#horn:disabled { min-width: 110px; color: var(--ink); background: var(--dots-2) 0 0 / 4px 4px; image-rendering: pixelated; box-shadow: none; } #horn:disabled small { display: none; } #horn:disabled b { background: var(--paper); padding: 0 6px; }
+.snug #dispatch .words { width: 158px; } .snug #dispatch .words b { font: 13px/16px var(--text); } .snug #horn { min-width: 124px; } .snug #horn:disabled { min-width: 84px; } .snug #horn b { font: 13px/18px var(--text); }
+
+/* a boss on the field: its name, and a gauge with notches where its phases begin */
+#boss { top: 34px; left: 544px; width: 350px; padding: 6px 8px 9px; pointer-events: none; }
+#boss > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#boss b { flex: none; padding: 0 8px; background: var(--ink); color: var(--paper); font: 21px/24px var(--display); white-space: nowrap; } #boss span { font: italic 13px/14px var(--text); text-align: right; }
+.gauge { position: relative; height: 11px; margin-top: 4px; border: 1px solid var(--ink); background: var(--paper); } .gauge > i { display: block; width: 100%; height: 100%; background: var(--ink); }
+#bossMarks i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--paper); border: solid var(--ink); border-width: 0 1px; }
+
+/* a notice: a slip laid over the field for a moment */
+#notice { z-index: 5; left: 0; right: 0; bottom: 176px; width: fit-content; max-width: calc(var(--w) - 16px); margin: 0 auto; padding: 5px 16px; text-align: center; font: italic 21px/26px var(--display); visibility: hidden; pointer-events: none; }
+#notice.on { visibility: visible; }
+
+/* the note beside what the pointer rests on */
+#tip { z-index: 8; width: max-content; max-width: 250px; padding: 5px 5px 6px; pointer-events: none; }
+#tip b { display: block; padding: 0 8px 1px; background: var(--ink); color: var(--paper); font: 13px/18px var(--text); }
+#tip p { padding: 4px 8px 1px; }
+
+/* the full cards: title, pause, the end. Same card, bigger */
+#screen { position: fixed; inset: var(--head) 0 0; z-index: 6; display: grid; place-items: safe center; overflow: auto; padding: 10px; }
+#screen .panel { position: relative; width: min(660px, 100%); padding: 8px; }
+#screen .body { padding: 8px 18px 12px; text-align: center; }
+#screen .over, #loading .over { font: italic 21px/26px var(--display); }
+#screen h2, #loading h2 { margin-top: 5px; background: var(--ink); color: var(--paper); font: 42px/56px var(--display); white-space: nowrap; }
+#screen .lead { margin: 10px auto 0; max-width: 590px; font: 13px/18px var(--text); }
+#screen .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.choice { display: flex; flex-direction: column; width: 194px; padding: 3px 3px 7px; text-align: left; background: var(--paper); border: 1px solid var(--ink); color: var(--ink); }
+.choice b { display: block; margin-bottom: 3px; padding: 0 7px; font: 21px/26px var(--display); background: var(--rule) 0 100% / 4px 2px repeat-x; image-rendering: pixelated; } .choice span { display: block; padding: 0 7px; font: 13px/16px var(--text); } .choice span:last-child { font-style: italic; }
+.choice:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.choice[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); } .choice[aria-pressed="true"] b { background: var(--ink); color: var(--paper); }
+.big, .big:hover { padding: 6px 22px; font: 21px/26px var(--display); color: var(--paper); background: var(--ink); border: 1px solid var(--ink); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--paper); white-space: nowrap; }
+.plain { padding: 6px 16px; font: 13px/26px var(--text); background: var(--paper); border: 1px solid var(--ink); color: var(--ink); }
+.plain:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.how { margin: 14px auto 0; padding-top: 9px; border-top: 1px solid var(--ink); text-align: left; font: 13px/16px var(--text); columns: 2; column-gap: 26px; } .how p { break-inside: avoid; margin-bottom: 4px; } .how b { font-style: italic; }
+/* the run in figures: four tickets in a row */
+.tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; } .tally div { min-width: 126px; padding: 0 3px 3px; border: 1px solid var(--ink); font: italic 13px/16px var(--text); } .tally b { display: block; margin-bottom: 2px; font: 21px/28px var(--display); font-style: normal; background: var(--rule) 0 100% / 4px 2px repeat-x; image-rendering: pixelated; }
+
+/* loading: the keep over the title plate, an ink bar on dotted paper */
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; place-items: safe center; overflow: auto; background: var(--paper); }
+#loading.gone { display: none; }
+#loading .scroll { position: relative; z-index: 0; width: min(620px, 94vw); padding: 22px 40px 26px; text-align: center; }
+#loading .scroll:before { content: ""; position: absolute; inset: 4px -6px -6px 4px; z-index: -2; background: var(--dots-8) 0 0 / 4px 4px; image-rendering: pixelated; }
+#loading .scroll:after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); border: 1px solid var(--ink); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--ink); }
+#loading .keep { display: block; margin: 0 auto 8px; image-rendering: pixelated; max-width: none; }
+#loading h2 { margin-top: 8px; }
+.bar { height: 18px; margin: 18px 0 8px; padding: 2px; border: 2px solid var(--ink); background: var(--dots-2) 0 0 / 4px 4px; image-rendering: pixelated; } .bar i { display: block; width: 0; height: 100%; background: var(--ink); }
+#loadText { font: italic 21px/26px var(--display); }
+
+/* not enough room for the gauge between the tickets and the charter: under the tickets */
+@media (max-width: 1220px) { #boss { top: 96px; left: 228px; width: 306px; } #boss b { font: 13px/20px var(--text); } }
+@media (max-width: 1080px) { #charter { width: 262px; } #charter h2 { font: 13px/26px var(--text); } #charter .head { grid-template-columns: 78px 1fr 22px; } #charter .x { width: 24px; } .modes button { padding: 1px 0 2px; } .foot { flex-wrap: wrap; } .modes { flex: 1 0 100%; } .sell { flex: 1; } }
+
+@media (max-width: 830px) { #charter { top: 98px; max-height: calc(var(--h) - 108px); } }
+
+/* a small screen: the ledger is a strip along the foot, the dispatch lies on it, the charter covers both */
+@media (max-width: 720px), (max-height: 600px) {
+  :root { --head: 36px; }
+  #lintel { gap: 8px; padding: 0 6px; } .tools button { height: 28px; min-width: 34px; padding: 0 8px; font: 13px/26px var(--text); }
+  #ledger { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: var(--foot); padding: 6px; }
+  #ledger:before, #ledger:after, #dispatch:before, #dispatch:after { content: none; }
+  #ledger h2, .card b, .card kbd, .card .coin:before { display: none; }
+  #cards { grid-template-columns: repeat(8, 44px); gap: 2px; padding: 0; justify-content: center; } .card { padding: 2px 0 1px; } .card canvas { width: 36px; height: 46px; margin: 0 auto; padding: 0; }
+  .hint { display: block; height: 32px; margin-top: 5px; overflow: hidden; text-align: center; }
+  #dispatch { left: 0; right: 0; bottom: calc(var(--foot) - 1px); width: auto; max-width: none; min-height: 64px; gap: 8px; padding: 5px 9px; }
+  #dispatch .words { flex: 0 1 118px; width: auto; } #dispatch .words b { font: 13px/16px var(--text); }
+  #dispatchList, #dispatchList.some, #dispatchList.many { display: flex; gap: 0; flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-content: safe center; } #dispatch .foe { flex: none; width: 46px; } #dispatch .foe canvas { height: 38px; object-fit: none; object-position: 50% 100%; } #dispatch .foe em, #peek { display: none !important; }
+  #horn, .snug #horn { min-width: 0; padding: 6px 8px; } #horn b { font: 13px/18px var(--text); }
+  #charter { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 66vh; } #charter h2 { font: 21px/26px var(--display); margin-right: 0; } #charter .head { grid-template-columns: 78px 1fr 34px; } #charter .x { width: 34px; } #charter .head canvas { display: none; } #charter .stats { grid-column: 1 / 4; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .modes { flex: 1; } .foot { flex-wrap: nowrap; } .sell { flex: none; } .modes button, .sell { padding-top: 6px; padding-bottom: 7px; }
+  #screen .body { padding: 6px 8px 10px; } .how { columns: 1; } .choice { width: 100%; max-width: 420px; padding-bottom: 5px; } #screen .row { gap: 6px; margin-top: 10px; }
+  .tally div { min-width: 104px; }
+}
+@media (max-width: 720px) {
+  #lintel h1 { display: none; }
+  #pennants { left: 0; right: 0; top: 43px; width: fit-content; margin: 0 auto; }
+  #boss { left: 8px; right: 8px; top: 100px; width: auto; }
+  #notice { top: 102px; bottom: auto; }
+  #screen h2, #loading h2 { font-size: 21px; line-height: 32px; } #loading .scroll { padding: 16px 22px 20px; }
+}
+@media (max-width: 379px) { #cards { grid-template-columns: repeat(8, 38px); gap: 0; } #pennants { gap: 2px; } #ledger { padding: 6px 5px; } #charter h2 { font: 13px/26px var(--text); } }
+/* low and wide, a phone on its side: the strip is the left of the foot, the dispatch the right */
+@media (max-height: 600px) and (min-width: 721px) {
+  :root { --foot: 84px; }
+  #pennants { left: 8px; top: 43px; }
+  #ledger { right: auto; width: 380px; } .hint { display: none; }
+  #dispatch { left: 379px; bottom: 0; height: var(--foot); }
+  #charter { left: auto; right: 0; top: var(--head); bottom: 0; width: 296px; max-height: none; } #charter h2 { margin-right: -4px; }
+  #boss { left: 324px; top: 43px; width: 306px; }
+  #notice { left: 8px; right: auto; top: 102px; bottom: auto; max-width: calc(100vw - 312px); }
+  #dispatch .words { flex-basis: 150px; }
+  .choice { width: 194px; } .how { columns: 2; }
+}
+@media (max-height: 560px) { #loading .keep { display: none; } }
